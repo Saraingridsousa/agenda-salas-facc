@@ -62,7 +62,7 @@ function render(){
 }
 const finish='<div class="error" role="alert" id="formError" hidden></div>';
 const setError=t=>{const x=$('formError');x.textContent=t;x.hidden=false;x.scrollIntoView({block:'nearest'})};
-const calendarForm=(search,dateValue,start='14:00',end='16:00')=>'<label>Data '+(search?'inicial':'da reserva')+'<input required type="date" name="date" value="'+dateValue+'"></label><label>Início<input required type="time" min="07:00" max="22:30" name="start" value="'+start+'"></label><label>Fim<input required type="time" min="07:01" max="23:00" name="end" value="'+end+'"></label>';
+const calendarForm=(search,dateValue,start='14:00',end='16:00')=>'<label>Data '+(search?'inicial':'da reserva')+'<input required type="date" name="date" value="'+dateValue+'"></label><label>Início<input required type="time" min="07:00" max="22:59" name="start" value="'+start+'"></label><label>Fim<input required type="time" min="07:01" max="23:00" name="end" value="'+end+'"></label>';
 function recFields(){
  return '<label>Repetir<select name="repeat"><option value="none">Não repetir</option><option value="week">Toda semana</option><option value="fortnight">A cada duas semanas</option></select></label><fieldset id="repeatDays" hidden><legend>Dias da semana</legend><div class="days">'+[1,2,3,4,5,6,0].map(d=>'<label><input type="checkbox" name="weekday" value="'+d+'">'+wd[d]+'</label>').join('')+'</div></fieldset><label id="endKind" hidden>Termina<select name="endKind"><option value="date">Em uma data</option><option value="count">Após um número de ocorrências</option></select></label><label id="repeatUntil" hidden>Último dia<input type="date" name="until"></label><label id="repeatCount" hidden>Ocorrências<input type="number" min="1" max="60" name="count" value="4"></label>';
 }
@@ -93,10 +93,44 @@ function dateSeries(f){
 const overlap=(a,b)=>a.room===b.room&&a.date===b.date&&a.start<b.end&&b.start<a.end;
 const conflicts=(e,ignore=[])=>db.events.filter(v=>!ignore.includes(v.id)&&overlap(e,v));
 function search(){
- open('Buscar sala livre','<p class="muted">Encontre uma sala disponível durante todo o horário, em uma data ou em várias.</p><form id="searchForm"><div class="formgrid">'+calendarForm(true,date)+'<label>Capacidade mínima<input type="number" name="capacity" min="1" max="999" placeholder="Qualquer capacidade"></label>'+recFields()+'</div>'+finish+'<div class="dialog-actions"><button class="primary">Buscar disponibilidade</button></div></form><div id="results" class="results" aria-live="polite" hidden></div>');
- const form=$('searchForm');wireRec(form);
- form.onsubmit=e=>{e.preventDefault();const f=new FormData(form);$('formError').hidden=true;const result=$('results');result.hidden=true;
+ const searchModes='<fieldset class="wide availability-modes"><legend>Como você quer buscar?</legend><div><label><input type="radio" name="availabilityMode" value="day" checked>Por dia</label><label><input type="radio" name="availabilityMode" value="time">Por horário</label></div></fieldset>';
+ const searchDate='<label>Data da consulta<input required type="date" name="date" value="'+esc(date)+'"></label>';
+ const hours='<div class="formgrid wide availability-hours" id="availabilityHours" hidden><label>Início<input required type="time" name="start" min="07:00" max="22:59" value="14:00"></label><label>Fim<input required type="time" name="end" min="07:01" max="23:00" value="16:00"></label>'+recFields()+'</div>';
+ open('Buscar sala livre','<p class="muted">Veja os horários livres de todas as salas em um dia ou busque por um intervalo específico.</p><form id="searchForm"><div class="formgrid">'+searchModes+searchDate+'<label>Capacidade mínima<input type="number" name="capacity" min="1" max="999" placeholder="Qualquer capacidade"></label>'+hours+'</div>'+finish+'<div class="dialog-actions"><button type="button" class="outline" id="availabilityToday">Hoje</button><button class="primary">Buscar disponibilidade</button></div></form><div id="results" class="results" aria-live="polite" hidden></div>');
+ const form=$('searchForm'), result=$('results'), hoursPanel=$('availabilityHours');
+ wireRec(form);
+ function clear(){result.hidden=true;$('formError').hidden=true;}
+ function mode(){
+   const day=form.elements.availabilityMode.value==='day';hoursPanel.hidden=day;
+   hoursPanel.querySelectorAll('input,select').forEach(field=>field.disabled=day);
+   clear();
+ }
+ form.querySelectorAll('[name="availabilityMode"]').forEach(r=>r.onchange=mode);
+ form.addEventListener('input',clear);
+ form.addEventListener('change',clear);
+ $('availabilityToday').onclick=()=>{form.elements.date.value=todayBrasilia();form.elements.date.dispatchEvent(new Event('change',{bubbles:true}));form.requestSubmit()};
+ mode();
+ form.onsubmit=e=>{e.preventDefault();const f=new FormData(form);clear();
  try{
+  if (f.get('availabilityMode')==='day'){
+   const dia=f.get('date');if(!dia)throw Error('Escolha a data.');
+   const minimum=Number(f.get('capacity'));
+   const {faixasLivres,abertura,fechamento}=AgendaDisponibilidade;
+   const eventosDoDia=db.events.filter(evento=>evento.date===dia);
+   const matches=db.rooms.filter(room=>room.capacity>=minimum)
+    .map(room=>({room,free:faixasLivres(eventosDoDia.filter(evento=>evento.room===room.id))}));
+   const disponiveis=matches.filter(x=>x.free.length>0).length;
+   const totalLivre=matches.filter(x=>x.free.length===1&&x.free[0].start===abertura&&x.free[0].end===fechamento).length;
+   const resumo=disponiveis===1?'1 sala com horário livre':disponiveis+' salas com horário livre';
+   result.innerHTML='<h3>'+resumo+'</h3><p class="muted">'+long(dia)+' · '+abertura+'–'+fechamento+(totalLivre?' · '+totalLivre+' livre'+(totalLivre===1?'':'s')+' o dia todo':'')+'</p>'+
+    (matches.sort((a,b)=>Number(b.free.length>0)-Number(a.free.length>0)).map(({room,free})=>
+     '<article><div class="room-result"><div><strong>'+esc(room.name)+'</strong><p>'+room.capacity+' lugares'+(!free.length?' · Sem horário livre':'')+'</p></div></div>'+
+     (free.length?'<ul class="availability-slots" aria-label="Horários livres">'+free.map(({start,end})=>'<li>'+
+      (admin?'<button type="button" class="availability-slot" data-room="'+esc(room.id)+'" data-start="'+start+'" data-end="'+end+'" aria-label="Reservar '+esc(room.name)+' de '+start+' a '+end+'">'+start+'–'+end+'</button>':'<span class="availability-slot">'+start+'–'+end+'</span>')+'</li>').join('')+'</ul>':'')+'</article>').join('')||'<p>Nenhuma sala tem a capacidade indicada.</p>');
+   result.hidden=false;
+   result.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>bookingForm(null,{room:b.dataset.room,date:dia,start:b.dataset.start,end:b.dataset.end}));
+   return;
+  }
   const dates=dateSeries(f),start=f.get('start'),end=f.get('end');if(!sane(start,end))throw Error('Escolha um intervalo válido, entre 07h e 23h.');
   const capacity=Number(f.get('capacity')), suitable=db.rooms.filter(r=>r.capacity>=capacity);
   const match=suitable.map(r=>({r,blocked:dates.filter(d=>conflicts({room:r.id,date:d,start,end}).length)})).sort((a,b)=>a.blocked.length-b.blocked.length);
