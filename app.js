@@ -92,12 +92,30 @@ function dateSeries(f){
 }
 const overlap=(a,b)=>a.room===b.room&&a.date===b.date&&a.start<b.end&&b.start<a.end;
 const conflicts=(e,ignore=[])=>db.events.filter(v=>!ignore.includes(v.id)&&overlap(e,v));
+function ajustarFimDaBusca(inicio, fim, aviso){
+ const temInicio=/^\d{2}:\d{2}$/.test(inicio.value);
+ const minutos=temInicio ? mins(inicio.value)+1 : 421;
+ fim.min=String(Math.floor(minutos/60)).padStart(2,'0')+':'+String(minutos%60).padStart(2,'0');
+ if(temInicio&&fim.value&&fim.value<=inicio.value){
+  fim.value='';
+  aviso.textContent='Escolha um horário de fim depois do início.';
+ }else if(fim.value||!temInicio){
+  aviso.textContent='';
+ }
+}
 function search(){
  const searchModes='<fieldset class="wide availability-modes"><legend>Como você quer buscar?</legend><div><label><input type="radio" name="availabilityMode" value="day" checked>Por dia</label><label><input type="radio" name="availabilityMode" value="time">Por horário</label></div></fieldset>';
  const searchDate='<label>Data da consulta<input required type="date" name="date" value="'+esc(date)+'"></label>';
- const hours='<div class="formgrid wide availability-hours" id="availabilityHours" hidden><label>Início<input required type="time" name="start" min="07:00" max="22:59" value="14:00"></label><label>Fim<input required type="time" name="end" min="07:01" max="23:00" value="16:00"></label>'+recFields()+'</div>';
+ const hours='<div class="formgrid wide availability-hours" id="availabilityHours" hidden><label>Início<input required type="time" name="start" min="07:00" max="22:59" value="14:00"></label><label>Fim<input required type="time" name="end" min="07:01" max="23:00" value="16:00" aria-describedby="availabilityTimeHint"></label><p class="wide muted" id="availabilityTimeHint" role="status"></p>'+recFields()+'</div>';
  open('Buscar sala livre','<p class="muted">Veja os horários livres de todas as salas em um dia ou busque por um intervalo específico.</p><form id="searchForm"><div class="formgrid">'+searchModes+searchDate+'<label>Capacidade mínima<input type="number" name="capacity" min="1" max="999" placeholder="Qualquer capacidade"></label>'+hours+'</div>'+finish+'<div class="dialog-actions"><button type="button" class="outline" id="availabilityToday">Hoje</button><button class="primary">Buscar disponibilidade</button></div></form><div id="results" class="results" aria-live="polite" hidden></div>');
  const form=$('searchForm'), result=$('results'), hoursPanel=$('availabilityHours');
+ const {start,end}=form.elements, timeHint=$('availabilityTimeHint');
+ const ajustarHorario=()=>ajustarFimDaBusca(start,end,timeHint);
+ for(const field of [start,end]){
+  field.addEventListener('input',ajustarHorario);
+  field.addEventListener('change',ajustarHorario);
+ }
+ ajustarHorario();
  wireRec(form);
  function clear(){result.hidden=true;$('formError').hidden=true;}
  function mode(){
