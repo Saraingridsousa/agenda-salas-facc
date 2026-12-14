@@ -106,7 +106,7 @@ function ajustarFimDaBusca(inicio, fim, aviso){
 function search(){
  const searchModes='<fieldset class="wide availability-modes"><legend>Como você quer buscar?</legend><div><label><input type="radio" name="availabilityMode" value="day" checked>Por dia</label><label><input type="radio" name="availabilityMode" value="time">Por horário</label></div></fieldset>';
  const searchDate='<label>Data da consulta<input required type="date" name="date" value="'+esc(date)+'"></label>';
- const hours='<div class="formgrid wide availability-hours" id="availabilityHours" hidden><label>Início<input required type="time" name="start" min="07:00" max="22:59" value="14:00"></label><label>Fim<input required type="time" name="end" min="07:01" max="23:00" value="16:00" aria-describedby="availabilityTimeHint"></label><p class="wide muted" id="availabilityTimeHint" role="status"></p>'+recFields()+'</div>';
+ const hours='<div class="formgrid wide availability-hours" id="availabilityHours" hidden><label>Início<input required type="time" name="start" min="07:00" max="22:59" value="14:00"></label><label>Fim<input required type="time" name="end" min="07:01" max="23:00" value="16:00" aria-describedby="availabilityTimeHint"></label><p class="wide muted" id="availabilityTimeHint" role="status"></p></div>';
  open('Buscar sala livre','<p class="muted">Veja os horários livres de todas as salas em um dia ou busque por um intervalo específico.</p><form id="searchForm"><div class="formgrid">'+searchModes+searchDate+'<label>Capacidade mínima<input type="number" name="capacity" min="1" max="999" placeholder="Qualquer capacidade"></label>'+hours+'</div>'+finish+'<div class="dialog-actions"><button type="button" class="outline" id="availabilityToday">Hoje</button><button class="primary">Buscar disponibilidade</button></div></form><div id="results" class="results" aria-live="polite" hidden></div>');
  const form=$('searchForm'), result=$('results'), hoursPanel=$('availabilityHours');
  const {start,end}=form.elements, timeHint=$('availabilityTimeHint');
@@ -116,7 +116,6 @@ function search(){
   field.addEventListener('change',ajustarHorario);
  }
  ajustarHorario();
- wireRec(form);
  function clear(){result.hidden=true;$('formError').hidden=true;}
  function mode(){
    const day=form.elements.availabilityMode.value==='day';hoursPanel.hidden=day;
@@ -149,13 +148,18 @@ function search(){
    result.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>bookingForm(null,{room:b.dataset.room,date:dia,start:b.dataset.start,end:b.dataset.end}));
    return;
   }
-  const dates=dateSeries(f),start=f.get('start'),end=f.get('end');if(!sane(start,end))throw Error('Escolha um intervalo válido, entre 07h e 23h.');
+  const dia=f.get('date'),start=f.get('start'),end=f.get('end');
+  if(!dia)throw Error('Escolha a data.');
+  if(!sane(start,end))throw Error('Escolha um intervalo válido, entre 07h e 23h.');
   const capacity=Number(f.get('capacity')), suitable=db.rooms.filter(r=>r.capacity>=capacity);
-  const match=suitable.map(r=>({r,blocked:dates.filter(d=>conflicts({room:r.id,date:d,start,end}).length)})).sort((a,b)=>a.blocked.length-b.blocked.length);
+  const match=suitable.map(r=>({r,blocked:conflicts({room:r.id,date:dia,start,end})})).sort((a,b)=>a.blocked.length-b.blocked.length);
+  const livres=match.filter(x=>!x.blocked.length).length;
   result.hidden=false;
-  result.innerHTML='<h3>'+match.filter(x=>!x.blocked.length).length+' salas livres em todo o período</h3><p class="muted">'+dates.length+' '+(dates.length===1?'data consultada':'datas consultadas')+' · '+start+'–'+end+'</p>'+
-    (match.map(({r,blocked})=>'<article><div class="room-result"><div><strong>'+esc(r.name)+'</strong><p>'+ (blocked.length===0?'Livre em todas as datas':blocked.length===dates.length?'Reservada em todas as datas':blocked.length+' '+(blocked.length===1?'data em conflito':'datas em conflito'))+'</p></div>'+(blocked.length===0&&admin?'<button type="button" class="outline" data-reserve="'+esc(r.id)+'">Reservar</button>':'')+'</div>'+(blocked.length?'<details><summary>Ver datas com conflito</summary><ul>'+blocked.map(d=>'<li>'+short(d)+' · '+conflicts({room:r.id,date:d,start,end}).map(v=>esc(v.type?TYPES[v.type]:v.title)+' '+v.start+'–'+v.end).join(', ')+'</li>').join('')+'</ul></details>':'')+'</article>').join('')||'<p>Nenhuma sala tem a capacidade indicada.</p>');
-  result.querySelectorAll('[data-reserve]').forEach(b=>b.onclick=()=>bookingForm(null,{room:b.dataset.reserve,date:f.get('date'),start,end,original:f}));
+  result.innerHTML='<h3>'+(livres===1?'1 sala livre':livres+' salas livres')+' no horário</h3><p class="muted">'+long(dia)+' · '+start+'–'+end+'</p>'+
+   (match.map(({r,blocked})=>'<article><div class="room-result"><div><strong>'+esc(r.name)+'</strong><p>'+r.capacity+' lugares · '+(blocked.length?'Ocupada no intervalo':'Livre durante todo o intervalo')+'</p></div>'+
+    (!blocked.length&&admin?'<button type="button" class="outline" data-reserve="'+esc(r.id)+'">Reservar</button>':'')+'</div>'+
+    (blocked.length?'<details><summary>Ver horários ocupados</summary><ul>'+blocked.map(v=>'<li>'+esc(TYPES[v.type]||v.title)+' · '+v.start+'–'+v.end+'</li>').join('')+'</ul></details>':'')+'</article>').join('')||'<p>Nenhuma sala tem a capacidade indicada.</p>');
+  result.querySelectorAll('[data-reserve]').forEach(b=>b.onclick=()=>bookingForm(null,{room:b.dataset.reserve,date:dia,start,end}));
  }catch(x){setError(x.message)}
  };
 }
@@ -181,7 +185,6 @@ function bookingForm(old, preset={}){
  const x=old||preset;
  open(old?'Editar ou transferir reserva':'Nova reserva','<form id="bookingForm"><div class="formgrid"><label class="wide">Nome da atividade<input required maxlength="70" name="title" value="'+esc(x.title)+'" placeholder="Ex.: Aula de Gestão de Projetos"></label><label>Sala<select name="room">'+roomsOptions(x.room)+'</select></label><label>Tipo de atividade<select name="type">'+typeOptions()+'</select></label>'+ReservaResponsaveis.campo+''+calendarForm(false,x.date||date,x.start,x.end)+campoCor(x.cor)+(old?scopeField(old):recFields())+'</div>'+finish+'<div class="dialog-actions"><button class="primary">'+(old?'Salvar alteração':'Salvar reserva')+'</button></div></form>','SECRETARIA');
  const form=$('bookingForm'), responsavel=ReservaResponsaveis.ligar(form,db.people,x.person);if(x.type)form.elements.type.value=x.type;wireRec(form);
- if(preset.original){const f=preset.original;form.elements.repeat.value=f.get('repeat');form.elements.endKind.value=f.get('endKind');form.elements.until.value=f.get('until')||'';form.elements.count.value=f.get('count')||'4';form.querySelectorAll('[name=weekday]').forEach(c=>c.checked=f.getAll('weekday').includes(c.value));form.elements.repeat.dispatchEvent(new Event('change'));}
  form.onsubmit=e=>{
   e.preventDefault();if(!admin)return;const f=new FormData(form);$('formError').hidden=true;
   try{

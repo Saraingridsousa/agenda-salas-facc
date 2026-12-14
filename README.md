@@ -9,7 +9,7 @@ Demonstração independente de uma agenda acadêmica. Não é um serviço oficia
 3. Crie ou edite uma reserva. Em **Professor ou responsável**, digite parte do nome (com ou sem acentos) e escolha uma sugestão. Depois escolha a cor e salve. A escolha aparece no dia, na semana e no resumo do mês.
 4. Em uma reserva recorrente, use **Aplicar a** para decidir se a mudança vale para uma ocorrência, para as próximas ou para toda a série.
 
-Em **Buscar sala livre**, **Por dia** mostra as faixas disponíveis por sala entre 07h e 23h. **Por horário** confere se uma sala está livre durante todo o intervalo, com opção de buscar datas recorrentes. Ambos aceitam capacidade mínima. Na Secretaria, clique em um horário livre para preencher uma nova reserva.
+Em **Buscar sala livre**, **Por dia** mostra as faixas disponíveis por sala entre 07h e 23h. **Por horário** confere se uma sala está livre durante todo o intervalo na data escolhida. Se o fim for igual ou anterior ao início, o campo é limpo. Opções de repetição aparecem apenas ao criar uma reserva. Ambos aceitam capacidade mínima. Na Secretaria, clique em um horário livre para preencher uma nova reserva.
 
 A agenda traz dados ilustrativos, busca de disponibilidade e controle de chaves. A senha da demo é pública, verificada no navegador e não oferece autenticação real. O site não envia os dados digitados a servidores. Não use como controle oficial nem cadastre informações reais: a edição afeta somente o armazenamento local do navegador.
 
