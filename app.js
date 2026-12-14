@@ -162,8 +162,22 @@ function registry(isRoom){
 }
 $('access').onclick=()=>{
  if(admin){admin=false;render();toast('Modo consulta');return}
- open('Área da secretaria', '<p>Experimente os recursos da secretaria com dados fictícios. As alterações não saem deste navegador.</p><div class="dialog-actions"><button class="primary" id="trySecretary">Abrir modo demonstração</button></div>');
- $('trySecretary').onclick=()=>{admin=true;root.close();render();toast('Modo secretaria ativado.');$('new').focus()};
+ open('Área da secretaria', `<p>Use a senha de demonstração. As alterações só ficam neste navegador.</p>
+ <form id="secretaryDemoForm" autocomplete="off"><div class="formgrid">
+ <label class="wide" for="secretaryDemoPassword">Senha de demonstração
+ <input id="secretaryDemoPassword" type="password" required autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="secretaryDemoError"></label>
+ <p id="secretaryDemoError" class="wide" role="status" aria-live="polite" hidden></p>
+ </div><div class="dialog-actions"><button type="button" class="outline" id="toggleSecretaryDemo" aria-controls="secretaryDemoPassword" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path id="secretaryDemoSlash" d="M4 4l16 16" style="display:none"/></svg></button><button type="submit" class="primary">Entrar</button></div></form>`);
+ const password=$('secretaryDemoPassword'), toggle=$('toggleSecretaryDemo'), error=$('secretaryDemoError');
+ toggle.onclick=()=>{const show=password.type==='password';password.type=show?'text':'password';toggle.setAttribute('aria-pressed',String(show));toggle.title=show?'Ocultar senha':'Mostrar senha';toggle.setAttribute('aria-label',toggle.title);$('secretaryDemoSlash').style.display=show?'':'none';};
+ password.oninput=()=>{error.hidden=true;error.textContent='';password.removeAttribute('aria-invalid');};
+ $('secretaryDemoForm').onsubmit=e=>{
+  e.preventDefault();
+  // Código público de demonstração. Não é autenticação nem uma credencial institucional.
+  if(password.value!=='FACCUFJF'){error.hidden=false;error.textContent='Senha de demonstração incorreta.';password.setAttribute('aria-invalid','true');password.focus();password.select();return}
+  password.value='';admin=true;root.close();render();toast('Modo secretaria ativado.');$('new').focus();
+ };
+ password.focus();
 };
 $('calendar').addEventListener('click',e=>{const dayBtn=e.target.closest('[data-day]');if(dayBtn){date=dayBtn.dataset.day;view='day';render();$('day').focus();return}const btn=e.target.closest('[data-event]');if(btn){const entry=db.events.find(x=>x.id===btn.dataset.event);if(entry)showDetails(entry)}});
 $('close').onclick=()=>root.close();$('find').onclick=search;$('new').onclick=()=>bookingForm();$('addRoom').onclick=()=>registry(true);$('addPerson').onclick=()=>registry(false);
