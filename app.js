@@ -121,7 +121,7 @@ function campoCor(valor){
  const cor=corValida(valor);
  return '<fieldset class="wide color-picker"><legend>Cor do card</legend><div class="color-choices">'+
   [['','Padrão da atividade'],...Object.entries(PALETA).map(([id,c])=>[id,c[0]])].map(([id,nome])=>
-  '<label class="color-choice"><input type="radio" name="cor" value="'+id+'" '+(id===cor?'checked':'')+'><span data-cor="'+id+'">'+nome+'</span></label>').join('')+
+  '<label class="color-choice" title="'+nome+'"><input type="radio" name="cor" value="'+id+'" '+(id===cor?'checked':'')+'><span class="color-dot" data-cor="'+id+'" aria-hidden="true"></span><span class="sr">'+nome+'</span></label>').join('')+
   '</div></fieldset>';
 }
 function bookingForm(old, preset={}){
