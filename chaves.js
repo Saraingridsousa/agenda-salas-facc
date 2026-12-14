@@ -1,16 +1,16 @@
 'use strict';
 function renderKeys(){
- const active=(db.keyLoans||[]).filter(x=>!x.returnedAt), done=(db.keyLoans||[]).filter(x=>x.returnedAt);
+ const active=(db.keyLoans||[]).filter(x=>!x.returnedAt);
  $('keyPanel').hidden=!admin;
  $('lendKey').disabled=active.length>=db.rooms.length;
  $('keyCount').textContent=active.length+' em uso';
  const displayTime=s=>new Date(s).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'});
- function row(x,canReturn){
+ function row(x){
   const project=x.kind==='project', who=project?'Projeto: '+x.holder:'Professor ou responsável: '+x.holder;
-  return '<article class="key-entry"><div><strong>'+esc(roomName(x.room))+'</strong><span>'+esc(who)+'</span>'+(project?'<small>Retirada por '+esc(x.person)+'</small>':'')+'</div><div><small>Retirada: '+displayTime(x.takenAt)+(canReturn?'':'<br>Devolução: '+displayTime(x.returnedAt))+'</small></div>'+(canReturn?'<button type="button" class="outline" data-return-key="'+esc(x.id)+'">Registrar devolução</button>':'')+'</article>';
+  return '<article class="key-entry"><div><strong>'+esc(roomName(x.room))+'</strong><span>'+esc(who)+'</span>'+(project?'<small>Retirada por '+esc(x.person)+'</small>':'')+'</div><div><small>Retirada: '+displayTime(x.takenAt) +'</small></div>'+'<button type="button" class="outline" data-return-key="'+esc(x.id)+'">Registrar devolução</button>'+'</article>';
  }
- $('activeKeys').innerHTML=active.length?active.map(x=>row(x,true)).join(''):'<p class="key-empty">Nenhuma chave emprestada nesta prévia.</p>';
- $('returnedKeys').innerHTML=done.length?done.slice().sort((a,b)=>b.returnedAt.localeCompare(a.returnedAt)).map(x=>row(x,false)).join(''):'<p class="key-empty">Nenhuma devolução registrada.</p>';
+ $('activeKeys').innerHTML=active.length?active.map(row).join(''):'<p class="key-empty">Nenhuma chave emprestada nesta prévia.</p>';
+ $('keyStorage').textContent=typeof window.registrarDevolucaoPrivada==='function'?'As devoluções são registradas na planilha privada de teste.':'Na demonstração aberta, as devoluções não são enviadas ao Google Sheets.';
 }
 function loanForm(){
  if(!admin)return;
@@ -31,8 +31,24 @@ function returnKey(k){
  if(!admin)return;
  const x=(db.keyLoans||[]).find(v=>v.id===k&&!v.returnedAt);
  if(!x)return;
- open('Registrar devolução','<p>Confirmar a devolução da chave de <strong>'+esc(roomName(x.room))+'</strong>, retirada para <strong>'+esc(x.holder)+'</strong>?</p><div class="dialog-actions"><button type="button" class="primary" id="confirmReturn">Confirmar devolução</button></div>','SECRETARIA · CONTROLE DE CHAVES');
- $('confirmReturn').onclick=()=>{if(!admin||x.returnedAt)return;x.returnedAt=new Date().toISOString();root.close();save('Devolução registrada: '+roomName(x.room)+'.');};
+ open('Registrar devolução','<p>Confirmar a devolução da chave de <strong>'+esc(roomName(x.room))+'</strong>, retirada para <strong>'+esc(x.holder)+'</strong>?</p>'+finish+'<div class="dialog-actions"><button type="button" class="primary" id="confirmReturn">Confirmar devolução</button></div>','SECRETARIA · CONTROLE DE CHAVES');
+ const botao=$('confirmReturn');
+ botao.onclick=async()=>{
+  if(!admin||x.returnedAt||botao.disabled)return;
+  const registrar=window.registrarDevolucaoPrivada, conectado=typeof registrar==='function';
+  botao.disabled=true;
+  if(conectado)botao.textContent='Registrando…';
+  try{
+   if(conectado)await registrar({id:x.id,sala:roomName(x.room),categoria:x.kind,responsavel:x.holder,retiradoPor:x.person,retiradoEm:x.takenAt});
+   x.returnedAt=new Date().toISOString();
+   if(botao.isConnected)root.close();
+   save(conectado?'Devolução registrada na planilha.':'Devolução registrada somente na demonstração.',false);
+  }catch(e){
+   const mensagem='Não consegui registrar no Google Sheets. A chave ainda consta como retirada. Tente novamente.';
+   if(botao.isConnected){setError(mensagem);botao.disabled=false;botao.textContent='Confirmar devolução';}
+   else toast(mensagem);
+  }
+ };
 }
 function projectForm(){
  if(!admin)return;

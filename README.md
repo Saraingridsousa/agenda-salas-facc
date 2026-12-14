@@ -18,3 +18,7 @@ A agenda traz dados ilustrativos, busca de disponibilidade e controle de chaves.
 As sugestões incluem uma seleção de nomes publicados pela UFJF em [Ciências Administrativas](https://www2.ufjf.br/facc/institucional/departamentos-2/?idDepartamento=81&page=docentes) e [Finanças e Controladoria](https://www2.ufjf.br/facc/institucional/departamentos-2/?page=docentes&idDepartamento=125), além de [um docente cuja posse foi anunciada em dezembro de 2026](https://www2.ufjf.br/noticias/2026/12/01/ufjf-da-posse-a-novo-professor-da-faculdade-de-administracao-e-ciencias-contabeis/). São sugestões, não uma lista completa ou sincronizada. Nenhum desses docentes é vinculado às reservas pré-carregadas.
 
 Para rodar localmente, sirva a raiz com `python -m http.server 8000`. Para testar a paleta, a busca de responsáveis, a disponibilidade e a divisão de turnos, use `node --test tests/*.test.cjs`.
+
+## Registro de devoluções
+
+A demonstração no GitHub Pages não envia dados a uma planilha e não exibe histórico de devoluções. Para testar o registro automático com uma planilha privada, siga o [guia da versão privada](integracao-sheets/README.md).

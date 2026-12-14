@@ -21,7 +21,7 @@ function seed(){
 }
 const todayBrasilia=()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=key=>parts.find(p=>p.type===key).value;return get('year')+'-'+get('month')+'-'+get('day')};
 let db=seed(), admin=false, date=todayBrasilia(), view='day', turnoAtivo='todos';try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved?.rooms?.length&&Array.isArray(saved.events)&&Array.isArray(saved.people)&&Array.isArray(saved.history))db=saved}catch{}
-function save(message){db.history.unshift({message,when:new Date().toLocaleString('pt-BR')});db.history.splice(12);try{localStorage.setItem(KEY,JSON.stringify(db));toast(message)}catch{toast(message+' Alteração só nesta aba.')} render()}
+function save(message, registrarNoHistorico=true){if(registrarNoHistorico){db.history.unshift({message,when:new Date().toLocaleString('pt-BR')});db.history.splice(12);}try{localStorage.setItem(KEY,JSON.stringify(db));toast(message)}catch{toast(message+' Alteração só nesta aba.')} render()}
 let toastTimer;
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3600)}
 function open(title,content,label='AGENDA DE SALAS'){ $('modalTitle').textContent=title;$('modalLabel').textContent=label;body.innerHTML=content;if(!root.open)root.showModal();root.scrollTop=0;}
@@ -66,7 +66,8 @@ function render(){
   }).join('')+'</div><p class="month-hint">Selecione um dia pra abrir a agenda detalhada.</p>';
  }
  $('roomRegistry').innerHTML=db.rooms.map(r=>'<li>'+esc(nomeLocal(r))+' · '+r.capacity+' lugares</li>').join(''); $('peopleRegistry').innerHTML=db.people.map(p=>'<li>'+esc(p)+'</li>').join('');
- $('history').innerHTML=db.history.length?db.history.map(h=>'<li>'+esc(h.message)+' <small>('+esc(h.when)+')</small></li>').join(''):'<li>Nenhuma alteração nesta demonstração.</li>';
+ const historico=db.history.filter(h=>!h.message.startsWith('Devolução registrada:'));
+ $('history').innerHTML=historico.length?historico.map(h=>'<li>'+esc(h.message)+' <small>('+esc(h.when)+')</small></li>').join(''):'<li>Nenhuma alteração nesta demonstração.</li>';
  if(typeof renderKeys==='function')renderKeys();
 }
 const finish='<div class="error" role="alert" id="formError" hidden></div>';
