@@ -164,10 +164,10 @@ $('access').onclick=()=>{
  if(admin){admin=false;render();toast('Modo consulta');return}
  open('Área da secretaria', `<p>Use a senha de demonstração. As alterações só ficam neste navegador.</p>
  <form id="secretaryDemoForm" autocomplete="off"><div class="formgrid">
- <label class="wide" for="secretaryDemoPassword">Senha de demonstração
- <input id="secretaryDemoPassword" type="password" required autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="secretaryDemoError"></label>
+ <div class="wide secretary-password-group"><label for="secretaryDemoPassword">Senha de demonstração</label>
+ <div class="secretary-password-field"><input id="secretaryDemoPassword" type="password" required autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="secretaryDemoError"><button type="button" class="secretary-password-toggle" id="toggleSecretaryDemo" aria-controls="secretaryDemoPassword" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path id="secretaryDemoSlash" d="M4 4l16 16" style="display:none"/></svg></button></div></div>
  <p id="secretaryDemoError" class="wide" role="status" aria-live="polite" hidden></p>
- </div><div class="dialog-actions"><button type="button" class="outline" id="toggleSecretaryDemo" aria-controls="secretaryDemoPassword" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path id="secretaryDemoSlash" d="M4 4l16 16" style="display:none"/></svg></button><button type="submit" class="primary">Entrar</button></div></form>`);
+ </div><div class="dialog-actions"><button type="submit" class="primary">Entrar</button></div></form>`);
  const password=$('secretaryDemoPassword'), toggle=$('toggleSecretaryDemo'), error=$('secretaryDemoError');
  toggle.onclick=()=>{const show=password.type==='password';password.type=show?'text':'password';toggle.setAttribute('aria-pressed',String(show));toggle.title=show?'Ocultar senha':'Mostrar senha';toggle.setAttribute('aria-label',toggle.title);$('secretaryDemoSlash').style.display=show?'':'none';};
  password.oninput=()=>{error.hidden=true;error.textContent='';password.removeAttribute('aria-invalid');};

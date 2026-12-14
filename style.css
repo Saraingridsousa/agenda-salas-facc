@@ -109,3 +109,12 @@ input[type=date],input[type=time]{border:1px solid #cbd8ea;border-radius:10px;fo
 .picker-day[aria-pressed=true]{background:var(--facc);color:#fff;border-color:var(--facc)}
 .picker-day:disabled{color:#9daabc;background:#f6f8fb;cursor:not-allowed}
 .picker-foot{border-top:1px solid var(--line);padding-top:.5rem}
+
+/* Controle de visibilidade integrado ao campo de senha da demo. */
+.secretary-password-group { display: grid; gap: .25rem; min-width: 0; }
+.secretary-password-field { position: relative; }
+.secretary-password-field > input { display: block; width: 100%; min-height: 48px; padding-inline-end: 3.5rem; }
+.secretary-password-field > input::-ms-reveal { display: none; }
+.secretary-password-toggle { position: absolute; inset-block: 2px; inset-inline-end: 2px; width: 44px; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--facc, #001f5f); }
+.secretary-password-toggle:hover { background: #eaf0fa; }
+.secretary-password-toggle:focus-visible { outline-offset: -3px; }
