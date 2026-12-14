@@ -117,10 +117,17 @@ function scoped(e,scope){
  return db.events.filter(x=>x.series===e.series&&(scope==='all'||x.date>=e.date));
 }
 function scopeField(e){return e?.series?'<label class="wide">Aplicar a<select name="scope">'+option('one','Só este dia','one')+option('future','Este dia e os próximos')+option('all','Toda a série')+'</select></label>':''}
+function campoCor(valor){
+ const cor=corValida(valor);
+ return '<fieldset class="wide color-picker"><legend>Cor do card</legend><div class="color-choices">'+
+  [['','Padrão da atividade'],...Object.entries(PALETA).map(([id,c])=>[id,c[0]])].map(([id,nome])=>
+  '<label class="color-choice"><input type="radio" name="cor" value="'+id+'" '+(id===cor?'checked':'')+'><span data-cor="'+id+'">'+nome+'</span></label>').join('')+
+  '</div></fieldset>';
+}
 function bookingForm(old, preset={}){
  if(!admin)return;
  const x=old||preset;
- open(old?'Editar ou transferir reserva':'Nova reserva','<form id="bookingForm"><div class="formgrid"><label class="wide">Nome da atividade<input required maxlength="70" name="title" value="'+esc(x.title)+'" placeholder="Ex.: Aula de Gestão de Projetos"></label><label>Sala<select name="room">'+roomsOptions(x.room)+'</select></label><label>Tipo de atividade<select name="type">'+typeOptions()+'</select></label><label class="wide">Professor ou responsável<select required name="person"><option value="">Selecionar responsável</option>'+db.people.map(p=>'<option '+(p===x.person?'selected ':'')+'value="'+esc(p)+'">'+esc(p)+'</option>').join('')+'</select></label>'+calendarForm(false,x.date||date,x.start,x.end)+(old?scopeField(old):recFields())+'</div>'+finish+'<div class="dialog-actions"><button class="primary">'+(old?'Salvar alteração':'Salvar reserva')+'</button></div></form>','SECRETARIA');
+ open(old?'Editar ou transferir reserva':'Nova reserva','<form id="bookingForm"><div class="formgrid"><label class="wide">Nome da atividade<input required maxlength="70" name="title" value="'+esc(x.title)+'" placeholder="Ex.: Aula de Gestão de Projetos"></label><label>Sala<select name="room">'+roomsOptions(x.room)+'</select></label><label>Tipo de atividade<select name="type">'+typeOptions()+'</select></label><label class="wide">Professor ou responsável<select required name="person"><option value="">Selecionar responsável</option>'+db.people.map(p=>'<option '+(p===x.person?'selected ':'')+'value="'+esc(p)+'">'+esc(p)+'</option>').join('')+'</select></label>'+calendarForm(false,x.date||date,x.start,x.end)+campoCor(x.cor)+(old?scopeField(old):recFields())+'</div>'+finish+'<div class="dialog-actions"><button class="primary">'+(old?'Salvar alteração':'Salvar reserva')+'</button></div></form>','SECRETARIA');
  const form=$('bookingForm');if(x.type)form.elements.type.value=x.type;wireRec(form);
  if(preset.original){const f=preset.original;form.elements.repeat.value=f.get('repeat');form.elements.endKind.value=f.get('endKind');form.elements.until.value=f.get('until')||'';form.elements.count.value=f.get('count')||'4';form.querySelectorAll('[name=weekday]').forEach(c=>c.checked=f.getAll('weekday').includes(c.value));form.elements.repeat.dispatchEvent(new Event('change'));}
  form.onsubmit=e=>{
