@@ -6,9 +6,11 @@ Demonstração independente de uma agenda acadêmica. Não é um serviço oficia
 
 1. Abra a [demo](https://saraingridsousa.github.io/agenda-salas-facc/).
 2. Use o ícone da secretaria e digite a senha de demonstração `FACCUFJF` e clique em **Entrar**.
-3. Crie ou edite uma reserva, escolha a cor e salve. A escolha aparece no dia, na semana e no resumo do mês.
+3. Crie ou edite uma reserva. Em **Professor ou responsável**, digite parte do nome (com ou sem acentos) e escolha uma sugestão. Depois escolha a cor e salve. A escolha aparece no dia, na semana e no resumo do mês.
 4. Em uma reserva recorrente, use **Aplicar a** para decidir se a mudança vale para uma ocorrência, para as próximas ou para toda a série.
 
 A agenda traz dados ilustrativos, busca de disponibilidade e controle de chaves. A senha da demo é pública, verificada no navegador e não oferece autenticação real. O site não envia os dados digitados a servidores. Não use como controle oficial nem cadastre informações reais: a edição afeta somente o armazenamento local do navegador.
 
-Para rodar localmente, sirva a raiz com `python -m http.server 8000`. Para validar a paleta, use `node --test tests/cores.test.cjs`.
+As sugestões incluem uma seleção de nomes publicados pela UFJF em [Ciências Administrativas](https://www2.ufjf.br/facc/institucional/departamentos-2/?idDepartamento=81&page=docentes) e [Finanças e Controladoria](https://www2.ufjf.br/facc/institucional/departamentos-2/?page=docentes&idDepartamento=125), além de [um docente cuja posse foi anunciada em dezembro de 2026](https://www2.ufjf.br/noticias/2026/12/01/ufjf-da-posse-a-novo-professor-da-faculdade-de-administracao-e-ciencias-contabeis/). São sugestões, não uma lista completa ou sincronizada. Nenhum desses docentes é vinculado às reservas pré-carregadas.
+
+Para rodar localmente, sirva a raiz com `python -m http.server 8000`. Para testar a paleta e a busca de responsáveis, use `node --test tests/*.test.cjs`.
