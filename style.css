@@ -147,3 +147,6 @@ button.availability-slot { min-height:42px; }
 .timeline .ribbon{background:repeating-linear-gradient(to right,#fff 0,#fff calc(100%/var(--intervalos,8) - 1px),#e2eaf0 calc(100%/var(--intervalos,8) - 1px),#e2eaf0 calc(100%/var(--intervalos,8)))}
 .timeline .t-head .ribbon{grid-template-columns:repeat(var(--intervalos,8),1fr)}
 @media(max-width:420px){.agenda-turnos{padding:.42rem;gap:.22rem}.agenda-turnos>button{font-size:.75rem;padding-inline:.18rem}.agenda-turnos small{font-size:.65rem}}
+
+/* Identificação do bloco na coluna das salas */
+.room-label .room-block{display:block;font-size:.72rem;font-weight:700;color:var(--facc,#001f5f);line-height:1.2;margin:.13rem 0;overflow-wrap:anywhere}

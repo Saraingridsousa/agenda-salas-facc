@@ -25,11 +25,16 @@ function save(message){db.history.unshift({message,when:new Date().toLocaleStrin
 let toastTimer;
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3600)}
 function open(title,content,label='AGENDA DE SALAS'){ $('modalTitle').textContent=title;$('modalLabel').textContent=label;body.innerHTML=content;if(!root.open)root.showModal();root.scrollTop=0;}
-function roomsOptions(selected=''){return db.rooms.map(r=>'<option value="'+esc(r.id)+'" '+(r.id===selected?'selected':'')+'>'+esc(r.name)+' · '+r.capacity+' lugares</option>').join('')}
-function roomName(k){return db.rooms.find(x=>x.id===k)?.name||'Sala'}
+const blocosDemo=Object.freeze({r101:'Bloco A',r102:'Bloco A',r103:'Bloco B',lab:'Bloco B',aud:'Bloco C'});
+const normalizarBloco=valor=>{const s=String(valor||'').trim().replace(/\s+/g,' '), letra=s.match(/^(?:bloco )?([a-z])$/i);return letra?'Bloco '+letra[1].toUpperCase():s};
+const blocoDaSala=r=>r.bloco|| (Object.hasOwn(blocosDemo,r.id)?blocosDemo[r.id]:'');
+const detalheBloco=r=>blocoDaSala(r)||'Bloco não informado';
+const nomeLocal=r=>r.name+' · '+detalheBloco(r);
+function roomsOptions(selected=''){return db.rooms.map(r=>'<option value="'+esc(r.id)+'" '+(r.id===selected?'selected':'')+'>'+esc(nomeLocal(r))+' · '+r.capacity+' lugares</option>').join('')}
+function roomName(k){const r=db.rooms.find(x=>x.id===k);return r?nomeLocal(r):'Sala'}
 function typeOptions(){return Object.entries(TYPES).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}
 function option(k,v,s){return '<option value="'+k+'" '+(s===k?'selected':'')+'>'+v+'</option>'}
-function roomLabel(r){return '<div class="room-label"><strong>'+esc(r.name)+'</strong><small>'+r.capacity+' lugares</small></div>'}
+function roomLabel(r){return '<div class="room-label"><strong>'+esc(r.name)+'</strong><span class="room-block">'+esc(detalheBloco(r))+'</span><small>'+r.capacity+' lugares</small></div>'}
 function block(e,faixa){
  const ponto=faixa?TurnosAgenda.posicao(e,faixa):null;
  return '<button class="booking '+e.type+'" data-cor="'+corEvento(e)+'" data-event="'+esc(e.id)+'" '+(ponto?'style="left:'+ponto.left+'%;width:calc('+ponto.width+'% - 2px)"':'')+' aria-label="'+esc(e.start+' a '+e.end+' · '+e.title+' · '+roomName(e.room)+(e.series?' · Recorrente':''))+'" title="'+esc(e.title)+'"><strong>'+esc(e.title)+'</strong><small>'+e.start+'–'+e.end+(e.series?' · Repetição':'')+'</small></button>';
@@ -60,7 +65,7 @@ function render(){
    return '<button type="button" class="month-cell'+(inside?'':' other-month')+'" data-day="'+d+'" aria-label="'+long(d)+', '+counts+'"'+(d===date?' aria-current="date"':'')+'><span class="month-daynum">'+Number(d.slice(-2))+'</span>'+(total?'<span class="month-count"><b>'+total+'</b><span> '+(total===1?'reserva':'reservas')+'</span></span><span class="month-example">'+sessions.slice(0,2).map(e=>'<span class="'+e.type+'" data-cor="'+corEvento(e)+'"><i aria-hidden="true"></i>'+e.start+' '+esc(e.title)+'</span>').join('')+'</span>':'')+'</button>';
   }).join('')+'</div><p class="month-hint">Selecione um dia pra abrir a agenda detalhada.</p>';
  }
- $('roomRegistry').innerHTML=db.rooms.map(r=>'<li>'+esc(r.name)+' · '+r.capacity+' lugares</li>').join(''); $('peopleRegistry').innerHTML=db.people.map(p=>'<li>'+esc(p)+'</li>').join('');
+ $('roomRegistry').innerHTML=db.rooms.map(r=>'<li>'+esc(nomeLocal(r))+' · '+r.capacity+' lugares</li>').join(''); $('peopleRegistry').innerHTML=db.people.map(p=>'<li>'+esc(p)+'</li>').join('');
  $('history').innerHTML=db.history.length?db.history.map(h=>'<li>'+esc(h.message)+' <small>('+esc(h.when)+')</small></li>').join(''):'<li>Nenhuma alteração nesta demonstração.</li>';
  if(typeof renderKeys==='function')renderKeys();
 }
@@ -145,9 +150,9 @@ function search(){
    const resumo=disponiveis===1?'1 sala com horário livre':disponiveis+' salas com horário livre';
    result.innerHTML='<h3>'+resumo+'</h3><p class="muted">'+long(dia)+' · '+abertura+'–'+fechamento+(totalLivre?' · '+totalLivre+' livre'+(totalLivre===1?'':'s')+' o dia todo':'')+'</p>'+
     (matches.sort((a,b)=>Number(b.free.length>0)-Number(a.free.length>0)).map(({room,free})=>
-     '<article><div class="room-result"><div><strong>'+esc(room.name)+'</strong><p>'+room.capacity+' lugares'+(!free.length?' · Sem horário livre':'')+'</p></div></div>'+
+     '<article><div class="room-result"><div><strong>'+esc(room.name)+'</strong><p>'+esc(detalheBloco(room))+' · '+room.capacity+' lugares'+(!free.length?' · Sem horário livre':'')+'</p></div></div>'+
      (free.length?'<ul class="availability-slots" aria-label="Horários livres">'+free.map(({start,end})=>'<li>'+
-      (admin?'<button type="button" class="availability-slot" data-room="'+esc(room.id)+'" data-start="'+start+'" data-end="'+end+'" aria-label="Reservar '+esc(room.name)+' de '+start+' a '+end+'">'+start+'–'+end+'</button>':'<span class="availability-slot">'+start+'–'+end+'</span>')+'</li>').join('')+'</ul>':'')+'</article>').join('')||'<p>Nenhuma sala tem a capacidade indicada.</p>');
+      (admin?'<button type="button" class="availability-slot" data-room="'+esc(room.id)+'" data-start="'+start+'" data-end="'+end+'" aria-label="Reservar '+esc(nomeLocal(room))+' de '+start+' a '+end+'">'+start+'–'+end+'</button>':'<span class="availability-slot">'+start+'–'+end+'</span>')+'</li>').join('')+'</ul>':'')+'</article>').join('')||'<p>Nenhuma sala tem a capacidade indicada.</p>');
    result.hidden=false;
    result.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>bookingForm(null,{room:b.dataset.room,date:dia,start:b.dataset.start,end:b.dataset.end}));
    return;
@@ -160,7 +165,7 @@ function search(){
   const livres=match.filter(x=>!x.blocked.length).length;
   result.hidden=false;
   result.innerHTML='<h3>'+(livres===1?'1 sala livre':livres+' salas livres')+' no horário</h3><p class="muted">'+long(dia)+' · '+start+'–'+end+'</p>'+
-   (match.map(({r,blocked})=>'<article><div class="room-result"><div><strong>'+esc(r.name)+'</strong><p>'+r.capacity+' lugares · '+(blocked.length?'Ocupada no intervalo':'Livre durante todo o intervalo')+'</p></div>'+
+   (match.map(({r,blocked})=>'<article><div class="room-result"><div><strong>'+esc(r.name)+'</strong><p>'+esc(detalheBloco(r))+' · '+r.capacity+' lugares · '+(blocked.length?'Ocupada no intervalo':'Livre durante todo o intervalo')+'</p></div>'+
     (!blocked.length&&admin?'<button type="button" class="outline" data-reserve="'+esc(r.id)+'">Reservar</button>':'')+'</div>'+
     (blocked.length?'<details><summary>Ver horários ocupados</summary><ul>'+blocked.map(v=>'<li>'+esc(TYPES[v.type]||v.title)+' · '+v.start+'–'+v.end+'</li>').join('')+'</ul></details>':'')+'</article>').join('')||'<p>Nenhuma sala tem a capacidade indicada.</p>');
   result.querySelectorAll('[data-reserve]').forEach(b=>b.onclick=()=>bookingForm(null,{room:b.dataset.reserve,date:dia,start,end}));
@@ -217,8 +222,8 @@ function remove(e){
 }
 function registry(isRoom){
  if(!admin)return;
- open(isRoom?'Cadastrar sala':'Cadastrar responsável','<form id="reg"><div class="formgrid"><label class="wide">'+(isRoom?'Nome da sala':'Nome do responsável')+'<input required maxlength="65" name="name" placeholder="'+(isRoom?'Ex.: Sala 201':'Ex.: Professora Ana')+'"></label>'+(isRoom?'<label>Capacidade<input required type="number" name="capacity" min="1" max="999"></label>':'')+'</div>'+finish+'<div class="dialog-actions"><button class="primary">Salvar cadastro</button></div></form>','SECRETARIA');
- $('reg').onsubmit=e=>{e.preventDefault();if(!admin)return;const f=new FormData(e.target),name=f.get('name').trim();if(!name)return setError('Informe um nome.');const known=isRoom?db.rooms.map(r=>r.name):db.people;if(known.some(n=>n.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR')))return setError('Já existe um cadastro com esse nome.');if(isRoom)db.rooms.push({id:id(),name,capacity:Number(f.get('capacity'))});else db.people.push(name);root.close();save(isRoom?'Sala cadastrada.':'Responsável cadastrado.');};
+ open(isRoom?'Cadastrar sala':'Cadastrar responsável','<form id="reg"><div class="formgrid"><label class="wide">'+(isRoom?'Nome da sala':'Nome do responsável')+'<input required maxlength="65" name="name" placeholder="'+(isRoom?'Ex.: Sala 201':'Ex.: Professora Ana')+'"></label>'+(isRoom?'<label>Bloco<input required name="bloco" maxlength="45" placeholder="Ex.: Bloco A" list="blocosSala"><datalist id="blocosSala">'+[...new Set([...Object.values(blocosDemo),...db.rooms.map(blocoDaSala).filter(Boolean)])].map(b=>'<option value="'+esc(b)+'"></option>').join('')+'</datalist></label><label>Capacidade<input required type="number" name="capacity" min="1" max="999"></label>':'')+'</div>'+finish+'<div class="dialog-actions"><button class="primary">Salvar cadastro</button></div></form>','SECRETARIA');
+ $('reg').onsubmit=e=>{e.preventDefault();if(!admin)return;const f=new FormData(e.target),name=f.get('name').trim();if(!name)return setError('Informe um nome.');const bloco=isRoom?normalizarBloco(f.get('bloco')):'';if(isRoom&&!bloco)return setError('Informe o bloco da sala.');const norm=s=>String(s).toLocaleLowerCase('pt-BR');const known=isRoom?db.rooms.filter(r=>norm(blocoDaSala(r))===norm(bloco)).map(r=>r.name):db.people;if(known.some(n=>norm(n)===norm(name)))return setError(isRoom?'Já existe uma sala com esse nome nesse bloco.':'Já existe um cadastro com esse nome.');if(isRoom)db.rooms.push({id:id(),name,bloco,capacity:Number(f.get('capacity'))});else db.people.push(name);root.close();save(isRoom?'Sala cadastrada.':'Responsável cadastrado.');};
 }
 $('access').onclick=()=>{
  if(admin){admin=false;render();toast('Modo consulta');return}
