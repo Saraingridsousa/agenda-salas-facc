@@ -1,0 +1,10 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const context=vm.createContext({});
+vm.runInContext(fs.readFileSync('cores.js','utf8'),context);
+const run=expression=>vm.runInContext(expression,context);
+test('aceita as cores da paleta',()=>{assert.equal(run("corValida('roxo')"),'roxo');assert.equal(run("Object.keys(PALETA).length"),6)});
+test('rejeita entradas fora da paleta e propriedades herdadas',()=>{for(const x of ['','constructor','__proto__','<script>'])assert.equal(run('corValida('+JSON.stringify(x)+')'),'')});
+test('trata reservas antigas como cor padrão',()=>{assert.equal(run('corEvento({})'),'');assert.equal(run("corEvento({cor:'azul'})"),'azul')});
