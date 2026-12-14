@@ -109,7 +109,7 @@ function search(){
 }
 function showDetails(e){
  const count=e.series?db.events.filter(a=>a.series===e.series).length:0;
- open(e.title,'<dl class="details"><div><dt>Sala</dt><dd>'+esc(roomName(e.room))+'</dd></div><div><dt>Tipo de atividade</dt><dd>'+TYPES[e.type]+'</dd></div><div><dt>Dia e horário</dt><dd>'+long(e.date)+' · '+e.start+'–'+e.end+'</dd></div><div><dt>Responsável</dt><dd>'+esc(e.person)+'</dd></div><div><dt>Recorrência</dt><dd>'+(e.series?esc(e.rule||'Recorrente')+' · '+count+' ocorrências':'Não se repete')+'</dd></div></dl>'+(admin?'<div class="dialog-actions"><button class="danger" id="remove">Cancelar reserva</button><button class="primary" id="edit">Editar ou transferir</button></div>':'<p class="hint">Na consulta, as reservas são somente para leitura.</p>'));
+ open(e.title,'<dl class="details"><div><dt>Sala</dt><dd>'+esc(roomName(e.room))+'</dd></div><div><dt>Tipo de atividade</dt><dd>'+TYPES[e.type]+'</dd></div><div><dt>Dia e horário</dt><dd>'+long(e.date)+' · '+e.start+'–'+e.end+'</dd></div><div><dt>Responsável</dt><dd>'+esc(e.person)+'</dd></div><div><dt>Cor do card</dt><dd>'+(PALETA[corEvento(e)]?.[0]||'Padrão da atividade')+'</dd></div><div><dt>Recorrência</dt><dd>'+(e.series?esc(e.rule||'Recorrente')+' · '+count+' ocorrências':'Não se repete')+'</dd></div></dl>'+(admin?'<div class="dialog-actions"><button class="danger" id="remove">Cancelar reserva</button><button class="primary" id="edit">Editar ou transferir</button></div>':'<p class="hint">Na consulta, as reservas são somente para leitura.</p>'));
  if(admin){$('edit').onclick=()=>bookingForm(e);$('remove').onclick=()=>remove(e);}
 }
 function scoped(e,scope){
@@ -134,7 +134,7 @@ function bookingForm(old, preset={}){
   e.preventDefault();if(!admin)return;const f=new FormData(form);$('formError').hidden=true;
   try{
    const start=f.get('start'),end=f.get('end'),scope=f.get('scope')||'one',title=f.get('title').trim();if(!title)throw Error('Informe o nome da atividade.');if(!sane(start,end))throw Error('Escolha um intervalo válido, entre 07h e 23h.');
-   const fields={start,end,title,room:f.get('room'),type:f.get('type'),person:f.get('person')};
+   const fields={start,end,title,room:f.get('room'),type:f.get('type'),person:f.get('person'),cor:corValida(f.get('cor'))};
    const oldSet=old?scoped(old,scope):[], ignore=oldSet.map(x=>x.id), nextDate=f.get('date');
    let changes;
    if(old){
