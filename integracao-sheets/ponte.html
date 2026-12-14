@@ -1,0 +1,8 @@
+<script>
+window.registrarDevolucaoPrivada = dados => new Promise((resolve,reject) => {
+ google.script.run
+   .withSuccessHandler(resultado => resultado && resultado.gravada ? resolve(resultado) : reject(new Error('Gravação não confirmada.')))
+   .withFailureHandler(reject)
+   .registrarDevolucao(dados);
+});
+</script>
