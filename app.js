@@ -127,14 +127,15 @@ function campoCor(valor){
 function bookingForm(old, preset={}){
  if(!admin)return;
  const x=old||preset;
- open(old?'Editar ou transferir reserva':'Nova reserva','<form id="bookingForm"><div class="formgrid"><label class="wide">Nome da atividade<input required maxlength="70" name="title" value="'+esc(x.title)+'" placeholder="Ex.: Aula de Gestão de Projetos"></label><label>Sala<select name="room">'+roomsOptions(x.room)+'</select></label><label>Tipo de atividade<select name="type">'+typeOptions()+'</select></label><label class="wide">Professor ou responsável<select required name="person"><option value="">Selecionar responsável</option>'+db.people.map(p=>'<option '+(p===x.person?'selected ':'')+'value="'+esc(p)+'">'+esc(p)+'</option>').join('')+'</select></label>'+calendarForm(false,x.date||date,x.start,x.end)+campoCor(x.cor)+(old?scopeField(old):recFields())+'</div>'+finish+'<div class="dialog-actions"><button class="primary">'+(old?'Salvar alteração':'Salvar reserva')+'</button></div></form>','SECRETARIA');
- const form=$('bookingForm');if(x.type)form.elements.type.value=x.type;wireRec(form);
+ open(old?'Editar ou transferir reserva':'Nova reserva','<form id="bookingForm"><div class="formgrid"><label class="wide">Nome da atividade<input required maxlength="70" name="title" value="'+esc(x.title)+'" placeholder="Ex.: Aula de Gestão de Projetos"></label><label>Sala<select name="room">'+roomsOptions(x.room)+'</select></label><label>Tipo de atividade<select name="type">'+typeOptions()+'</select></label>'+ReservaResponsaveis.campo+''+calendarForm(false,x.date||date,x.start,x.end)+campoCor(x.cor)+(old?scopeField(old):recFields())+'</div>'+finish+'<div class="dialog-actions"><button class="primary">'+(old?'Salvar alteração':'Salvar reserva')+'</button></div></form>','SECRETARIA');
+ const form=$('bookingForm'), responsavel=ReservaResponsaveis.ligar(form,db.people,x.person);if(x.type)form.elements.type.value=x.type;wireRec(form);
  if(preset.original){const f=preset.original;form.elements.repeat.value=f.get('repeat');form.elements.endKind.value=f.get('endKind');form.elements.until.value=f.get('until')||'';form.elements.count.value=f.get('count')||'4';form.querySelectorAll('[name=weekday]').forEach(c=>c.checked=f.getAll('weekday').includes(c.value));form.elements.repeat.dispatchEvent(new Event('change'));}
  form.onsubmit=e=>{
   e.preventDefault();if(!admin)return;const f=new FormData(form);$('formError').hidden=true;
   try{
    const start=f.get('start'),end=f.get('end'),scope=f.get('scope')||'one',title=f.get('title').trim();if(!title)throw Error('Informe o nome da atividade.');if(!sane(start,end))throw Error('Escolha um intervalo válido, entre 07h e 23h.');
-   const fields={start,end,title,room:f.get('room'),type:f.get('type'),person:f.get('person'),cor:corValida(f.get('cor'))};
+   const person=responsavel();if(!person)throw Error('Escolha um professor ou responsável da lista.');
+   const fields={start,end,title,room:f.get('room'),type:f.get('type'),person,cor:corValida(f.get('cor'))};
    const oldSet=old?scoped(old,scope):[], ignore=oldSet.map(x=>x.id), nextDate=f.get('date');
    let changes;
    if(old){

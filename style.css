@@ -118,3 +118,11 @@ input[type=date],input[type=time]{border:1px solid #cbd8ea;border-radius:10px;fo
 .secretary-password-toggle { position: absolute; inset-block: 2px; inset-inline-end: 2px; width: 44px; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--facc, #001f5f); }
 .secretary-password-toggle:hover { background: #eaf0fa; }
 .secretary-password-toggle:focus-visible { outline-offset: -3px; }
+
+/* Busca de professores e responsáveis no formulário de reserva. */
+.responsavel-campo { display:grid; gap:.28rem; min-width:0; }
+.responsavel-campo > input { width:100%; }
+.responsavel-opcoes { list-style:none; margin:0; padding:.28rem; max-height:12rem; overflow-y:auto; overscroll-behavior:contain; background:#fff; border:1px solid #cbd8ea; border-radius:10px; }
+.responsavel-opcoes > li { display:flex; align-items:center; min-height:42px; padding:.5rem .65rem; border-radius:7px; cursor:pointer; overflow-wrap:anywhere; }
+.responsavel-opcoes > li:hover, .responsavel-opcoes > li[aria-selected=true] { background:#eaf0fa; color:var(--facc,#001f5f); }
+.responsavel-vazio { font-size:.85rem; color:var(--muted); padding:.25rem 0; }
