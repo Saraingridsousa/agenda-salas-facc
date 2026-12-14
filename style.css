@@ -137,3 +137,13 @@ input[type=date],input[type=time]{border:1px solid #cbd8ea;border-radius:10px;fo
 .availability-slots { display:flex;gap:.45rem;flex-wrap:wrap;margin:.55rem 0 0;padding:0;list-style:none; }
 .availability-slot { display:inline-flex;align-items:center;color:#075f52;background:#e3f4ef;border:1px solid #b9ded3;border-radius:.55rem;padding:.3rem .55rem;font-variant-numeric:tabular-nums; }
 button.availability-slot { min-height:42px; }
+
+/* Abas de turno e escala da grade de horários */
+.agenda-turnos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;padding:.55rem;background:#f4f7fc;border-bottom:1px solid var(--line)}
+.agenda-turnos>button{display:flex;flex-direction:column;gap:.15rem;padding:.38rem .55rem;background:transparent;color:var(--facc,#001f5f);font-size:.87rem;line-height:1.15}
+.agenda-turnos small{font-size:.69rem;font-weight:normal;color:inherit}
+.agenda-turnos>button[aria-pressed=true]{background:var(--facc,#001f5f);color:white}
+.timeline-turno{min-width:580px}
+.timeline .ribbon{background:repeating-linear-gradient(to right,#fff 0,#fff calc(100%/var(--intervalos,8) - 1px),#e2eaf0 calc(100%/var(--intervalos,8) - 1px),#e2eaf0 calc(100%/var(--intervalos,8)))}
+.timeline .t-head .ribbon{grid-template-columns:repeat(var(--intervalos,8),1fr)}
+@media(max-width:420px){.agenda-turnos{padding:.42rem;gap:.22rem}.agenda-turnos>button{font-size:.75rem;padding-inline:.18rem}.agenda-turnos small{font-size:.65rem}}
