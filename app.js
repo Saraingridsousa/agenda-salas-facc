@@ -32,7 +32,7 @@ function option(k,v,s){return '<option value="'+k+'" '+(s===k?'selected':'')+'>'
 function roomLabel(r){return '<div class="room-label"><strong>'+esc(r.name)+'</strong><small>'+r.capacity+' lugares</small></div>'}
 function block(e,timeline){
  const dt=mins(e.end)-mins(e.start),left=(mins(e.start)-420)/9.6, w=dt/9.6;
- return '<button class="booking '+e.type+'" data-event="'+esc(e.id)+'" '+(timeline?'style="left:'+left+'%;width:calc('+w+'% - 2px)"':'')+' aria-label="'+esc(e.start+' a '+e.end+' · '+e.title+' · '+roomName(e.room)+(e.series?' · Recorrente':''))+'" title="'+esc(e.title)+'"><strong>'+esc(e.title)+'</strong><small>'+e.start+'–'+e.end+(e.series?' · Repetição':'')+'</small></button>';
+ return '<button class="booking '+e.type+'" data-cor="'+corEvento(e)+'" data-event="'+esc(e.id)+'" '+(timeline?'style="left:'+left+'%;width:calc('+w+'% - 2px)"':'')+' aria-label="'+esc(e.start+' a '+e.end+' · '+e.title+' · '+roomName(e.room)+(e.series?' · Recorrente':''))+'" title="'+esc(e.title)+'"><strong>'+esc(e.title)+'</strong><small>'+e.start+'–'+e.end+(e.series?' · Repetição':'')+'</small></button>';
 }
 function render(){
  $('date').value=date;$('mode').textContent=admin?'Secretaria':'Modo consulta';const access=$('access'), accessLabel=admin?'Voltar à consulta':'Área da secretaria';access.setAttribute('aria-label',accessLabel);access.title=accessLabel;access.querySelector('.access-lock').toggleAttribute('hidden',admin);access.querySelector('.access-exit').toggleAttribute('hidden',!admin);
@@ -53,7 +53,7 @@ function render(){
   $('calendar').innerHTML='<div class="month-grid">'+[1,2,3,4,5,6,0].map(d=>'<div class="month-weekday">'+wd[d]+'</div>').join('')+days.map(d=>{
    const sessions=all.filter(e=>e.date===d).sort((a,b)=>a.start.localeCompare(b.start)), inside=d.startsWith(prefix), total=sessions.length;
    const counts=total+' '+(total===1?'reserva':'reservas');
-   return '<button type="button" class="month-cell'+(inside?'':' other-month')+'" data-day="'+d+'" aria-label="'+long(d)+', '+counts+'"'+(d===date?' aria-current="date"':'')+'><span class="month-daynum">'+Number(d.slice(-2))+'</span>'+(total?'<span class="month-count"><b>'+total+'</b><span> '+(total===1?'reserva':'reservas')+'</span></span><span class="month-example">'+sessions.slice(0,2).map(e=>'<span class="'+e.type+'"><i aria-hidden="true"></i>'+e.start+' '+esc(e.title)+'</span>').join('')+'</span>':'')+'</button>';
+   return '<button type="button" class="month-cell'+(inside?'':' other-month')+'" data-day="'+d+'" aria-label="'+long(d)+', '+counts+'"'+(d===date?' aria-current="date"':'')+'><span class="month-daynum">'+Number(d.slice(-2))+'</span>'+(total?'<span class="month-count"><b>'+total+'</b><span> '+(total===1?'reserva':'reservas')+'</span></span><span class="month-example">'+sessions.slice(0,2).map(e=>'<span class="'+e.type+'" data-cor="'+corEvento(e)+'"><i aria-hidden="true"></i>'+e.start+' '+esc(e.title)+'</span>').join('')+'</span>':'')+'</button>';
   }).join('')+'</div><p class="month-hint">Selecione um dia pra abrir a agenda detalhada.</p>';
  }
  $('roomRegistry').innerHTML=db.rooms.map(r=>'<li>'+esc(r.name)+' · '+r.capacity+' lugares</li>').join(''); $('peopleRegistry').innerHTML=db.people.map(p=>'<li>'+esc(p)+'</li>').join('');

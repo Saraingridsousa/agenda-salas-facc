@@ -1,0 +1,8 @@
+[data-cor=azul]{--cor-card:#1763a6;--fundo-card:#e7f1fd}
+[data-cor=verde]{--cor-card:#21704d;--fundo-card:#e6f6ed}
+[data-cor=roxo]{--cor-card:#7044a4;--fundo-card:#f1eafd}
+[data-cor=ameixa]{--cor-card:#9b3769;--fundo-card:#faeaf3}
+[data-cor=laranja]{--cor-card:#9a4909;--fundo-card:#fff1e2}
+[data-cor=turquesa]{--cor-card:#187273;--fundo-card:#e2f7f6}
+.booking[data-cor]:not([data-cor=""]){background:var(--fundo-card);border-left-color:var(--cor-card);color:#142846}
+.month-example [data-cor]:not([data-cor=""]) i{background:var(--cor-card)}
