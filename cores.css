@@ -6,3 +6,12 @@
 [data-cor=turquesa]{--cor-card:#187273;--fundo-card:#e2f7f6}
 .booking[data-cor]:not([data-cor=""]){background:var(--fundo-card);border-left-color:var(--cor-card);color:#142846}
 .month-example [data-cor]:not([data-cor=""]) i{background:var(--cor-card)}
+.color-picker{border:0;margin:0;padding:0;min-width:0}
+.color-picker legend{font-weight:700;margin-bottom:.5rem}
+.color-choices{display:flex;flex-wrap:wrap;gap:.5rem}
+.color-choice{display:inline-flex;flex-direction:row;align-items:center;gap:.45rem;padding:.42rem .55rem;border:1px solid #d5deeb;border-radius:.55rem;cursor:pointer}
+.color-choice input{margin:0;min-width:auto;accent-color:#001f5f}
+.color-choice span{display:inline-flex;align-items:center;gap:.35rem}
+.color-choice span::before{content:'';width:.65rem;height:.65rem;border-radius:50%;background:var(--cor-card,#526986)}
+.color-choice:focus-within{outline:2px solid #1763a6;outline-offset:2px}
+.color-choice:has(input:checked){border-color:#1763a6;background:#edf4ff}
